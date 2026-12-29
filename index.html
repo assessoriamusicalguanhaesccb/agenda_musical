@@ -4,7 +4,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <title>Agenda Musical RGH</title>
+  <title>Agenda Musical</title>
   <meta name="description" content="Agenda Musical CCB: ensaios locais, ensaios regionais e reuniões.">
   <meta name="theme-color" content="#033D60">
   <link rel="manifest" href="manifest.json">
@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Agenda Musical RGH">
+  <meta name="apple-mobile-web-app-title" content="Agenda Musical">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script>
     // Aplica o tema antes de desenhar a tela (evita "piscar")
@@ -1884,6 +1884,11 @@
 
     function montarHome() {
       var rodape = document.getElementById('rodape');
+      // Nome da aba do navegador: "Agenda Musical" + sigla da regional (coluna sigla_regional da Info Site)
+      var sigla = !vazio(DADOS.sigla) ? String(DADOS.sigla).trim() : '';
+      document.title = 'Agenda Musical' + (sigla ? ' ' + sigla : '');
+      var metaApp = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (metaApp) metaApp.setAttribute('content', document.title);
       rodape.textContent = 'Congregação Cristã no Brasil · ';
       rodape.appendChild(el('span', 'junto', DADOS.regional && !vazio(DADOS.regional) ? 'Regional ' + regionalDoSite() : (DADOS.sigla || '')));
 
@@ -2494,7 +2499,7 @@
           o._aba = 0;
         }
         o._ordem = o._inicio ? o._inicio.getTime() : Infinity;
-        o._busca = semAcento([r.tipo, r.localidade, r.abrangencia, o.convocados.join(' '), r.observacoes, r.hora, dataPorExtenso(o._inicio)].join(' '));
+        o._busca = semAcento([r.tipo, r.localidade, r.abrangencia, o.convocados.join(' '), r.observacoes, r.hora, dataPorExtenso(o._inicio), datasBusca(o._inicio)].join(' '));
         return o;
       });
     }
@@ -2711,7 +2716,7 @@
         o._encLocais = [e.encarregado1, e.encarregado2].filter(function (n) { return !vazio(n); });
         o._ordem = o._inicio ? o._inicio.getTime() : Infinity;
         o._busca = semAcento([e.comum, e.cidade, e.setor, e.dia, e.posicao, e.frequencia, e.hora,
-          o._encLocais.join(' '), e.suporte, e.regional, e.examinadora].join(' '));
+          o._encLocais.join(' '), e.suporte, e.regional, e.examinadora, datasBusca(o._inicio)].join(' '));
         return o;
       });
     }
@@ -2809,7 +2814,7 @@
         }
         o._ordem = o._inicio ? o._inicio.getTime() : Infinity;
         o._diaSemana = o._inicio ? capitalizar(NOMES_DIAS[o._inicio.getDay()]) : 'Data a definir';
-        o._busca = semAcento([e.comum, e.cidade, e.setor, e.regional, e.hora, o._diaSemana, dataPorExtenso(o._inicio)].join(' '));
+        o._busca = semAcento([e.comum, e.cidade, e.setor, e.regional, e.hora, o._diaSemana, dataPorExtenso(o._inicio), datasBusca(o._inicio)].join(' '));
         return o;
       });
     }
@@ -3171,7 +3176,7 @@
         sub: 'Ensaios Locais · Ensaios Regionais · Reuniões',
         porAno: true, anoTodos: true,
         semAbas: true, abas: ['Passados', 'Próximos'], abaInicial: 1,
-        busca: 'Buscar evento ou igreja',
+        busca: 'Evento, igreja ou data',
         vazio: ['Nenhum evento passado.', 'Nenhum próximo evento cadastrado.'],
         preparar: prepararTodos, card: cardTodos,
         ordenar: function (lista, aba) {
@@ -3207,7 +3212,7 @@
         sub: 'Toque em "Ver detalhes" para saber mais',
         porAno: true, anoTodos: true,
         semAbas: true, abas: ['Passadas', 'Próximas'], abaInicial: 1,
-        busca: 'Buscar reunião ou local',
+        busca: 'Reunião, local ou data',
         vazio: ['Nenhuma reunião passada.', 'Nenhuma próxima reunião cadastrada.'],
         preparar: prepararReunioes, card: cardReuniao,
         // ordem dentro de cada aba: passadas da mais recente; futuras da mais próxima
@@ -3231,7 +3236,7 @@
         funcao: 'obterEnsaiosRegionais', campo: 'ensaios', modos: true, tipo: 'regional',
         sub: 'Toque em "Ver detalhes" para saber mais',
         semAbas: true, abas: ['Passados', 'Próximos'], abaInicial: 1,
-        busca: 'Buscar igreja ou cidade',
+        busca: 'Igreja, cidade ou data',
         vazio: ['Nenhum ensaio regional passado.', 'Nenhum próximo ensaio regional neste ano.'],
         preparar: prepararRegionais, card: cardRegional,
         ordenar: function (lista, aba) {
@@ -3257,7 +3262,7 @@
         funcao: 'obterEnsaiosLocais', campo: 'ensaios', modos: true, tipo: 'local',
         sub: 'Sempre com a data do próximo ensaio',
         semAbas: true, abas: ['', ''], abaInicial: 0,
-        busca: 'Buscar igreja ou cidade',
+        busca: 'Igreja, cidade ou data',
         vazio: ['Nenhum ensaio encontrado.', ''],
         preparar: prepararEnsaios, card: cardEnsaio,
         ordenar: function (lista) {
@@ -3415,7 +3420,7 @@
       t = String(t);
       // Sem nome da regional na planilha: evita "Regional Regional"
       if (!reg || reg === 'Regional') t = t.replace(/Regional(<br>|\s)\{\{REGIONAL\}\}/g, 'Regional').replace(/\s?\{\{REGIONAL\}\}/g, '');
-      return t.replace(/\{\{REGIONAL\}\}/g, reg).replace(/\{\{ANO\}\}/g, ano).replace(/\{\{HOST\}\}/g, location.hostname || 'agenda-musical');
+      return t.replace(/\{\{REGIONAL\}\}/g, reg).replace(/\{\{ANO\}\}/g, ano).replace(/\{\{HOST\}\}/g, location.hostname || 'agenda-musical').replace(/\{\{APP\}\}/g, document.title || 'Agenda Musical');
     }
     function siteM() {
       return '<div class="m-site"><div class="topo-m"><span style="width:18px;height:18px;display:block">' + LOGO_M + '</span>Agenda Musical</div>' +
@@ -3430,7 +3435,7 @@
     }
     function telaInicio() {
       var apps = ''; for (var k = 0; k < 7; k++) apps += '<div class="app"><span></span>App</div>';
-      return '<div class="m-inicio">' + apps + '<div class="app novo"><span>' + LOGO_M + '</span>Agenda Musical RGH</div></div><div class="m-pronto">Pronto! O app está instalado</div>';
+      return '<div class="m-inicio">' + apps + '<div class="app novo"><span>' + LOGO_M + '</span>{{APP}}</div></div><div class="m-pronto">Pronto! O app está instalado</div>';
     }
     var TUTORIAIS = {
       iphone: {
@@ -3440,16 +3445,16 @@
         cenas: [
           '<div class="m-status" style="background:#2B2D31"></div><div class="m-barra"><span class="m-ic alvo">' + S.share + '</span><span class="url">{{HOST}}</span><span class="m-ic">' + S.pontos + '</span></div>' + siteM(),
           '<div class="m-status" style="background:#2B2D31"></div><div class="m-barra"><span class="m-ic">' + S.share + '</span><span class="url">{{HOST}}</span><span class="m-ic">' + S.pontos + '</span></div>' + siteM() +
-            '<div class="m-escuro"></div><div class="m-folha" style="top:50px"><div class="cab"><i>' + LOGO_M + '</i><div><b>Agenda Musical RGH</b><small>{{HOST}}</small></div></div>' +
+            '<div class="m-escuro"></div><div class="m-folha" style="top:50px"><div class="cab"><i>' + LOGO_M + '</i><div><b>{{APP}}</b><small>{{HOST}}</small></div></div>' +
             '<div class="m-apps"><span style="background:#2F7BF6"></span><span style="background:#4CD964"></span><span style="background:#3B8CF7"></span><span style="background:#33C759"></span></div>' +
             '<div class="m-acoes"><div><i>' + S.linha + '</i>Copiar</div><div><i>' + S.linha + '</i>Enviar</div><div><i>' + S.linha + '</i>Lista de leitura</div><div><i class="alvo">' + S.seta + '</i>Ver Mais</div></div></div>',
           '<div class="m-status" style="background:#1C1C1E"></div><div style="position:absolute;inset:18px 0 0;background:#1C1C1E;padding:8px;color:#F2F2F2">' +
-            '<div class="m-folha" style="position:static;background:transparent;padding:0 0 6px"><div class="cab" style="border:0"><i>' + LOGO_M + '</i><div><b>Agenda Musical RGH</b><small>{{HOST}}</small></div></div></div>' +
+            '<div class="m-folha" style="position:static;background:transparent;padding:0 0 6px"><div class="cab" style="border:0"><i>' + LOGO_M + '</i><div><b>{{APP}}</b><small>{{HOST}}</small></div></div></div>' +
             lista([{ tx: 'Adicionar aos favoritos' }, { tx: 'Criar um QR code' }, { tx: 'Buscar na página' }, { tx: 'Imprimir' }]) +
             lista([{ tx: 'Adicionar à Tela de Início', ic: S.mais, alvo: 1 }, { tx: 'Adicionar à Nota Rápida' }, { tx: 'Abrir no Safari' }]) + '</div>',
           '<div class="m-status" style="background:#1C1C1E"></div><div style="position:absolute;inset:18px 0 0;background:#1C1C1E;padding:6px 8px;color:#F2F2F2">' +
             '<div class="m-dialogo-cab"><span class="x">' + S.x + '</span><b>Adicionar à Tela de Início</b><span class="add alvo">Adicionar</span></div>' +
-            '<div style="display:flex;gap:8px;align-items:center;background:#2C2C2E;border-radius:10px;padding:8px"><span style="width:34px;height:34px;background:#FFF;border-radius:8px;display:grid;place-items:center"><span style="width:26px;height:26px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Agenda Musical RGH</b><div style="font-size:7.5px;color:#9A9AA0">https://{{HOST}}/…</div></div></div>' +
+            '<div style="display:flex;gap:8px;align-items:center;background:#2C2C2E;border-radius:10px;padding:8px"><span style="width:34px;height:34px;background:#FFF;border-radius:8px;display:grid;place-items:center"><span style="width:26px;height:26px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">{{APP}}</b><div style="font-size:7.5px;color:#9A9AA0">https://{{HOST}}/…</div></div></div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;background:#2C2C2E;border-radius:10px;padding:8px;margin-top:8px;font-size:9px">Abrir como app web<span style="width:28px;height:16px;border-radius:8px;background:#34C759;position:relative"><i style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#FFF"></i></span></div></div>',
           telaInicio()
         ]
@@ -3468,7 +3473,7 @@
           '<div class="m-status" style="background:#111"></div><div class="m-barra" style="background:#111"><span class="url">{{HOST}}</span></div>' + siteM() + '<div class="m-escuro"></div>' +
             '<div class="m-folha" style="bottom:0;left:0;right:0;border-radius:16px 16px 0 0;padding:12px 10px 16px;background:#2B2D31"><div style="text-align:center;font-size:11px;margin-bottom:10px">Instalar e criar atalho</div>' +
             '<div style="background:#3A3C41;border-radius:12px">' +
-            '<div class="alvo" style="display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid #4A4C52"><span style="width:26px;height:26px;background:#FFF;border-radius:50%;display:grid;place-items:center"><span style="width:18px;height:18px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Instalar</b><div style="font-size:7.5px;color:#B9BBC0">Agenda Musical RGH</div></div></div>' +
+            '<div class="alvo" style="display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid #4A4C52"><span style="width:26px;height:26px;background:#FFF;border-radius:50%;display:grid;place-items:center"><span style="width:18px;height:18px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Instalar</b><div style="font-size:7.5px;color:#B9BBC0">{{APP}}</div></div></div>' +
             '<div style="display:flex;align-items:center;gap:8px;padding:9px"><span style="width:26px;height:26px;background:#FFF;border-radius:50%;display:grid;place-items:center"><span style="width:18px;height:18px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Criar atalho</b><div style="font-size:7.5px;color:#B9BBC0">Abrir atalhos no Chrome</div></div></div></div></div>',
           telaInicio()
         ]
@@ -4737,7 +4742,7 @@
         '<li><b>Android:</b> abre o Google Agenda. Toque em <b>Salvar</b>.</li></ul>' +
         '<p>Se você abriu a agenda por um link do <b>WhatsApp</b> e o Calendário não abrir, use o <b>Google Agenda</b> ou toque em <b>•••</b> e escolha <b>Abrir no Safari</b>.</p>' },
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', anim: 'buscar', r:
-        '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento.</li>' +
+        '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento, ou uma data, como <b>07/03/2027</b> ou <b>07/03</b>.</li>' +
         '<li><b>Opções:</b> o botão ao lado da busca guarda Listagem/Calendário, <b>Filtros</b> e <b>Baixar PDF</b>.</li>' +
         '<li><b>Filtros:</b> aparecem todos os filtros em lista (tipo, data, cidade, dia da semana, horário e outros). Toque em <b>Selecionar</b>, escolha as opções e toque em <b>OK</b>. Faça isso em quantos filtros quiser e, no fim, toque em <b>Mostrar resultados</b>.</li>' +
         '<li>Cada opção mostra quantos eventos tem, e as opções se ajustam ao que você já escolheu. O filtro escolhido aparece em azul, com o botão <b>Alterar</b>.</li>' +
@@ -5250,6 +5255,12 @@
         return { regional: regiaoDoItem(it), cidade: partes.length > 1 ? partes[partes.length - 1] : (vazio(it.localidade) ? VAZIO : it.localidade) };
       }
       return { regional: regiaoDoItem(it), cidade: vazio(it.cidade) ? VAZIO : it.cidade };
+    }
+    // Data para a busca: "07/03/2027", "07/03", "7/3/2027" e "7/3"
+    function datasBusca(d) {
+      if (!d || isNaN(d)) return '';
+      var dd = pad(d.getDate()), mm = pad(d.getMonth() + 1), a = d.getFullYear(), D = d.getDate(), M = d.getMonth() + 1;
+      return [dd + '/' + mm + '/' + a, dd + '/' + mm, D + '/' + M + '/' + a, D + '/' + M, dd + '/' + mm + '/' + String(a).slice(2)].join(' ');
     }
     function passaBusca(item) {
       if (!estado.busca) return true;
@@ -5883,7 +5894,7 @@
         var nomes = Object.keys(estado.filtros.regiao || {}), opcoes = opcoesSeletor(selReg);
         var soDaqui = nomes.length > 0 && nomes.every(function (n) { return nomeRegional(n) === regionalDoSite(); });
         var unico = opcoes.length < 2 && !(nomes.length && !soDaqui);
-        btn.hidden = !opcoes.length && !nomes.length;
+        btn.hidden = unico || (!opcoes.length && !nomes.length); // uma regional só: mostra só os setores
         btn.setAttribute('data-sel', 'regiao');
         btn.classList.toggle('unico', unico);
         var curto = function (n) { return n.length > 12 ? n.split(' ').pop() : n; };
