@@ -4,8 +4,8 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <title>Agenda Musical RGH</title>
-  <meta name="description" content="Agenda Musical CCB: Ensaios Locais, Ensaios Regionais e Reuniões.">
+  <title>Agenda Musical RGV</title>
+  <meta name="description" content="Agenda Musical CCB: ensaios locais, ensaios regionais e reuniões.">
   <meta name="theme-color" content="#033D60">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -582,6 +582,7 @@
     .btn-acao:active { transform: scale(.98); }
     .btn-acao.todos { background: #0A91CC; }
     [data-tema="escuro"] .btn-acao.todos { background: #4A6FD0; }
+    .btn-acao .rotulo small .nb { white-space: nowrap; }
     .btn-acao .rotulo small { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; opacity: .88; letter-spacing: 0; }
     .btn-acao.locais { background: var(--azul-escuro); }
     .btn-acao.regionais { background: var(--azul); }
@@ -1184,6 +1185,11 @@
       display: block; margin: 0; padding: 0; border: 0 !important; background: none !important;
       font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.4px; color: var(--titulo) !important;
     }
+    .rm { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 4px 12px; border-radius: 999px;
+      font-size: 14px; font-weight: 600; color: var(--azul); background: rgba(10, 145, 204, .1); }
+    .rm[hidden] { display: none; }
+    .rm svg { width: 14px; height: 14px; flex: none; }
+    [data-tema="escuro"] .rm { color: #8FB0F0; background: rgba(103, 140, 231, .16); }
     .ano {
       display: block; margin: 6px 0 0; padding: 0; background: none !important; box-shadow: none !important;
       font-size: 15px; font-weight: 500; letter-spacing: .3px; color: var(--suave) !important;
@@ -1416,6 +1422,7 @@
     <div id="telaHome">
       <header class="cabecalho">
         <div class="regional surgir" id="regional" style="--d:1" hidden></div>
+        <div class="rm surgir" id="rm" style="--d:2" hidden></div>
         <div class="ano surgir" id="ano" style="--d:2"></div>
       </header>
 
@@ -1439,7 +1446,7 @@
         </button>
         <button class="btn-acao reunioes surgir" style="--d:6" type="button" data-secao="reunioes">
           <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21.5 19"/></svg></span>
-          <span class="rotulo">Reuniões</span>
+          <span class="rotulo">Reuniões<small><span class="nb">Ensaios Gerais e Extras ·</span> <span class="nb">Reuniões de Ensinamentos</span></small></span>
           <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
         </button>
       </nav>
@@ -1886,6 +1893,11 @@
       }
       if (DADOS.titulo) document.getElementById('titulo').textContent = DADOS.titulo;
       document.getElementById('ano').textContent = DADOS.ano ? 'Ano ' + DADOS.ano : '';
+      var rm = document.getElementById('rm');
+      if (DADOS.rm && !vazio(DADOS.rm)) {
+        rm.innerHTML = '';
+        rm.appendChild(el('span', null, String(DADOS.rm).trim())); rm.hidden = false;
+      }
       var reg = document.getElementById('regional');
       if (DADOS.regional && !vazio(DADOS.regional)) { reg.textContent = 'Regional ' + regionalDoSite(); reg.hidden = false; }
 
@@ -3400,7 +3412,10 @@
     function regTxt(t) {
       var ano = (typeof DADOS !== 'undefined' && DADOS.ano) || new Date().getFullYear();
       var reg = typeof regionalDoSite === 'function' && typeof DADOS !== 'undefined' ? regionalDoSite() : 'Regional';
-      return String(t).replace(/\{\{REGIONAL\}\}/g, reg).replace(/\{\{ANO\}\}/g, ano).replace(/\{\{HOST\}\}/g, location.hostname || 'agenda-musical');
+      t = String(t);
+      // Sem nome da regional na planilha: evita "Regional Regional"
+      if (!reg || reg === 'Regional') t = t.replace(/Regional(<br>|\s)\{\{REGIONAL\}\}/g, 'Regional').replace(/\s?\{\{REGIONAL\}\}/g, '');
+      return t.replace(/\{\{REGIONAL\}\}/g, reg).replace(/\{\{ANO\}\}/g, ano).replace(/\{\{HOST\}\}/g, location.hostname || 'agenda-musical');
     }
     function siteM() {
       return '<div class="m-site"><div class="topo-m"><span style="width:18px;height:18px;display:block">' + LOGO_M + '</span>Agenda Musical</div>' +
@@ -3415,7 +3430,7 @@
     }
     function telaInicio() {
       var apps = ''; for (var k = 0; k < 7; k++) apps += '<div class="app"><span></span>App</div>';
-      return '<div class="m-inicio">' + apps + '<div class="app novo"><span>' + LOGO_M + '</span>Agenda Musical RGV</div></div><div class="m-pronto">Pronto! O app está instalado</div>';
+      return '<div class="m-inicio">' + apps + '<div class="app novo"><span>' + LOGO_M + '</span>Agenda Musical RGH</div></div><div class="m-pronto">Pronto! O app está instalado</div>';
     }
     var TUTORIAIS = {
       iphone: {
@@ -3425,16 +3440,16 @@
         cenas: [
           '<div class="m-status" style="background:#2B2D31"></div><div class="m-barra"><span class="m-ic alvo">' + S.share + '</span><span class="url">{{HOST}}</span><span class="m-ic">' + S.pontos + '</span></div>' + siteM(),
           '<div class="m-status" style="background:#2B2D31"></div><div class="m-barra"><span class="m-ic">' + S.share + '</span><span class="url">{{HOST}}</span><span class="m-ic">' + S.pontos + '</span></div>' + siteM() +
-            '<div class="m-escuro"></div><div class="m-folha" style="top:50px"><div class="cab"><i>' + LOGO_M + '</i><div><b>Agenda Musical RGV</b><small>{{HOST}}</small></div></div>' +
+            '<div class="m-escuro"></div><div class="m-folha" style="top:50px"><div class="cab"><i>' + LOGO_M + '</i><div><b>Agenda Musical RGH</b><small>{{HOST}}</small></div></div>' +
             '<div class="m-apps"><span style="background:#2F7BF6"></span><span style="background:#4CD964"></span><span style="background:#3B8CF7"></span><span style="background:#33C759"></span></div>' +
             '<div class="m-acoes"><div><i>' + S.linha + '</i>Copiar</div><div><i>' + S.linha + '</i>Enviar</div><div><i>' + S.linha + '</i>Lista de leitura</div><div><i class="alvo">' + S.seta + '</i>Ver Mais</div></div></div>',
           '<div class="m-status" style="background:#1C1C1E"></div><div style="position:absolute;inset:18px 0 0;background:#1C1C1E;padding:8px;color:#F2F2F2">' +
-            '<div class="m-folha" style="position:static;background:transparent;padding:0 0 6px"><div class="cab" style="border:0"><i>' + LOGO_M + '</i><div><b>Agenda Musical RGV</b><small>{{HOST}}</small></div></div></div>' +
+            '<div class="m-folha" style="position:static;background:transparent;padding:0 0 6px"><div class="cab" style="border:0"><i>' + LOGO_M + '</i><div><b>Agenda Musical RGH</b><small>{{HOST}}</small></div></div></div>' +
             lista([{ tx: 'Adicionar aos favoritos' }, { tx: 'Criar um QR code' }, { tx: 'Buscar na página' }, { tx: 'Imprimir' }]) +
             lista([{ tx: 'Adicionar à Tela de Início', ic: S.mais, alvo: 1 }, { tx: 'Adicionar à Nota Rápida' }, { tx: 'Abrir no Safari' }]) + '</div>',
           '<div class="m-status" style="background:#1C1C1E"></div><div style="position:absolute;inset:18px 0 0;background:#1C1C1E;padding:6px 8px;color:#F2F2F2">' +
             '<div class="m-dialogo-cab"><span class="x">' + S.x + '</span><b>Adicionar à Tela de Início</b><span class="add alvo">Adicionar</span></div>' +
-            '<div style="display:flex;gap:8px;align-items:center;background:#2C2C2E;border-radius:10px;padding:8px"><span style="width:34px;height:34px;background:#FFF;border-radius:8px;display:grid;place-items:center"><span style="width:26px;height:26px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Agenda Musical RGV</b><div style="font-size:7.5px;color:#9A9AA0">https://{{HOST}}/…</div></div></div>' +
+            '<div style="display:flex;gap:8px;align-items:center;background:#2C2C2E;border-radius:10px;padding:8px"><span style="width:34px;height:34px;background:#FFF;border-radius:8px;display:grid;place-items:center"><span style="width:26px;height:26px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Agenda Musical RGH</b><div style="font-size:7.5px;color:#9A9AA0">https://{{HOST}}/…</div></div></div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;background:#2C2C2E;border-radius:10px;padding:8px;margin-top:8px;font-size:9px">Abrir como app web<span style="width:28px;height:16px;border-radius:8px;background:#34C759;position:relative"><i style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#FFF"></i></span></div></div>',
           telaInicio()
         ]
@@ -3453,7 +3468,7 @@
           '<div class="m-status" style="background:#111"></div><div class="m-barra" style="background:#111"><span class="url">{{HOST}}</span></div>' + siteM() + '<div class="m-escuro"></div>' +
             '<div class="m-folha" style="bottom:0;left:0;right:0;border-radius:16px 16px 0 0;padding:12px 10px 16px;background:#2B2D31"><div style="text-align:center;font-size:11px;margin-bottom:10px">Instalar e criar atalho</div>' +
             '<div style="background:#3A3C41;border-radius:12px">' +
-            '<div class="alvo" style="display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid #4A4C52"><span style="width:26px;height:26px;background:#FFF;border-radius:50%;display:grid;place-items:center"><span style="width:18px;height:18px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Instalar</b><div style="font-size:7.5px;color:#B9BBC0">Agenda Musical RGV</div></div></div>' +
+            '<div class="alvo" style="display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid #4A4C52"><span style="width:26px;height:26px;background:#FFF;border-radius:50%;display:grid;place-items:center"><span style="width:18px;height:18px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Instalar</b><div style="font-size:7.5px;color:#B9BBC0">Agenda Musical RGH</div></div></div>' +
             '<div style="display:flex;align-items:center;gap:8px;padding:9px"><span style="width:26px;height:26px;background:#FFF;border-radius:50%;display:grid;place-items:center"><span style="width:18px;height:18px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Criar atalho</b><div style="font-size:7.5px;color:#B9BBC0">Abrir atalhos no Chrome</div></div></div></div></div>',
           telaInicio()
         ]
